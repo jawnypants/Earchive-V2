@@ -131,6 +131,14 @@ const stationNewsBody = document.getElementById("station-news-body");
 const stationNewsPublish = document.getElementById("station-news-publish");
 const stationNewsRemove = document.getElementById("station-news-remove");
 const stationNewsStatus = document.getElementById("station-news-status");
+const miniRadioNewsForm = document.getElementById("mini-radio-news-form");
+const miniRadioNewsTitle = document.getElementById("mini-radio-news-title");
+const miniRadioNewsBody = document.getElementById("mini-radio-news-body");
+const miniRadioNewsPublish = document.getElementById("mini-radio-news-publish");
+const miniRadioNewsRemove = document.getElementById("mini-radio-news-remove");
+const miniRadioNewsStatus = document.getElementById("mini-radio-news-status");
+let miniRadioNewsRequest = 0;
+let miniRadioNewsSavingFor = null;
 const stationMidiFolderForm = document.getElementById("station-midi-folder-form");
 const stationMidiFolder = document.getElementById("station-midi-folder");
 const stationMidiFolderSave = document.getElementById("station-midi-folder-save");
@@ -3254,6 +3262,12 @@ function setAuthStatus(message, isError = false) {
 
 async function syncStationOperator(userId) {
     stationOperatorId = null;
+    miniRadioNewsRequest++;
+    miniRadioNewsSavingFor = null;
+    setMiniRadioNewsControls(false, false);
+    miniRadioNewsTitle.value = "";
+    miniRadioNewsBody.value = "";
+    miniRadioNewsStatus.textContent = "";
     stationControlTab.classList.add("is-hidden");
     tabsAuthRow.classList.remove("has-station-control");
     if (stationControlTab.classList.contains("is-active")) setActivePage("recomposer");
@@ -3300,6 +3314,7 @@ stationModeSelect.addEventListener("change", showStationModeFilters);
 async function loadStationControl() {
     const userId = stationOperatorId;
     if (!userId) return;
+    loadMiniRadioNews(userId);
     loadStationMidiFolder(userId);
     loadStationFolderTags(userId);
     stationModeSelect.disabled = true;
@@ -3330,7 +3345,7 @@ async function loadStationControl() {
         stationNewsPublish.disabled = false;
         stationNewsRemove.disabled = !data.news.published;
         stationModeStatus.textContent = "";
-        stationNewsStatus.textContent = data.news.published ? "Published in Recomposer and the Mini-Radio." : "";
+        stationNewsStatus.textContent = data.news.published ? "Published in Recomposer." : "";
     } catch (error) {
         if (stationOperatorId === userId) stationModeStatus.textContent = error?.message || "Could not load station settings.";
     }
@@ -3387,7 +3402,7 @@ async function saveStationNews(publish) {
         if (error) throw error;
         if (stationOperatorId !== userId) return;
         isPublished = data;
-        stationNewsStatus.textContent = isPublished ? "Published in Recomposer and the Mini-Radio." : "Removed from Recomposer and the Mini-Radio.";
+        stationNewsStatus.textContent = isPublished ? "Published in Recomposer." : "Removed from Recomposer.";
         await refreshRecomposerNews();
     } catch (error) {
         if (stationOperatorId === userId) stationNewsStatus.textContent = error?.message || "Could not update the announcement.";
@@ -3404,6 +3419,81 @@ stationNewsForm.addEventListener("submit", event => {
     saveStationNews(true);
 });
 stationNewsRemove.addEventListener("click", () => saveStationNews(false));
+
+function setMiniRadioNewsControls(enabled, published) {
+    miniRadioNewsTitle.disabled = !enabled;
+    miniRadioNewsBody.disabled = !enabled;
+    miniRadioNewsPublish.disabled = !enabled;
+    miniRadioNewsRemove.disabled = !enabled || !published;
+}
+
+async function loadMiniRadioNews(userId) {
+    if (miniRadioNewsSavingFor === userId) return;
+    const request = ++miniRadioNewsRequest;
+    setMiniRadioNewsControls(false, false);
+    miniRadioNewsStatus.textContent = "Loading Mini-Radio news…";
+    try {
+        const { data, error } = await supabaseClient
+            .from("earb_mini_radio_news")
+            .select("title,body,published")
+            .maybeSingle();
+        if (error) throw error;
+        if (stationOperatorId !== userId || request !== miniRadioNewsRequest) return;
+        miniRadioNewsTitle.value = data?.title || "";
+        miniRadioNewsBody.value = data?.body || "";
+        setMiniRadioNewsControls(true, data?.published);
+        miniRadioNewsStatus.textContent = data?.published ? "Published in the Mini-Radio." : "";
+    } catch (error) {
+        if (stationOperatorId !== userId || request !== miniRadioNewsRequest) return;
+        miniRadioNewsStatus.textContent = "Could not load Mini-Radio news.";
+        console.warn("Mini-Radio news could not be loaded:", error);
+    }
+}
+
+async function saveMiniRadioNews(publish) {
+    const userId = stationOperatorId;
+    if (!userId || miniRadioNewsPublish.disabled || (!publish && miniRadioNewsRemove.disabled)) return;
+    const title = miniRadioNewsTitle.value.trim();
+    const body = miniRadioNewsBody.value.trim();
+    if (publish && (!title || !body)) {
+        miniRadioNewsStatus.textContent = "Enter a headline and a short announcement.";
+        return;
+    }
+
+    let published = !miniRadioNewsRemove.disabled;
+    const request = ++miniRadioNewsRequest;
+    miniRadioNewsSavingFor = userId;
+    setMiniRadioNewsControls(false, published);
+    miniRadioNewsStatus.textContent = publish ? "Publishing…" : "Removing…";
+    try {
+        const table = supabaseClient.from("earb_mini_radio_news");
+        const write = publish
+            ? table.upsert({ id: true, title, body, published: true })
+            : table.update({ published: false }).eq("id", true);
+        const { data, error } = await write.select("title,body,published").single();
+        if (error) throw error;
+        if (stationOperatorId !== userId || request !== miniRadioNewsRequest) return;
+        published = data.published;
+        miniRadioNewsTitle.value = data.title;
+        miniRadioNewsBody.value = data.body;
+        miniRadioNewsStatus.textContent = published ? "Published in the Mini-Radio." : "Removed from the Mini-Radio.";
+    } catch (error) {
+        if (stationOperatorId !== userId || request !== miniRadioNewsRequest) return;
+        miniRadioNewsStatus.textContent = publish ? "Could not publish Mini-Radio news." : "Could not remove Mini-Radio news.";
+        console.warn("Mini-Radio news could not be saved:", error);
+    } finally {
+        if (request === miniRadioNewsRequest) {
+            miniRadioNewsSavingFor = null;
+            if (stationOperatorId === userId) setMiniRadioNewsControls(true, published);
+        }
+    }
+}
+
+miniRadioNewsForm.addEventListener("submit", event => {
+    event.preventDefault();
+    saveMiniRadioNews(true);
+});
+miniRadioNewsRemove.addEventListener("click", () => saveMiniRadioNews(false));
 
 async function readDefaultMidiFolder() {
     if (!supabaseClient) return null;

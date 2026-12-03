@@ -19,7 +19,7 @@
             });
             if (!response.ok) throw new Error("News configuration unavailable");
             const config = await response.json();
-            const url = new URL("/rest/v1/earb_recomposer_news", config.supabaseUrl);
+            const url = new URL("/rest/v1/earb_mini_radio_news", config.supabaseUrl);
             url.searchParams.set("select", "title,body");
             const published = await fetch(url, {
                 cache: "no-store",

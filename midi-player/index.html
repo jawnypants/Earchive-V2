@@ -450,17 +450,31 @@
                     <p id="station-mode-status" class="inline-status" role="status"></p>
                 </form>
                 <form id="station-news-form" class="panel station-control-form">
-                    <h3>Station News</h3>
-                    <p>Published announcements appear in Recomposer and in the Mini-Radio’s Station News window.</p>
+                    <h3>Earchive News</h3>
+                    <p>Shown in Recomposer on the main site.</p>
                     <label for="station-news-title">Headline</label>
-                    <input id="station-news-title" type="text" maxlength="100" required disabled data-help="Write the title and message visitors will see in Recomposer and the Mini-Radio.">
+                    <input id="station-news-title" type="text" maxlength="100" required disabled data-help="Write the title and message visitors will see in Recomposer.">
                     <label for="station-news-body">Announcement</label>
-                    <textarea id="station-news-body" maxlength="1600" rows="5" required disabled data-help="Write the title and message visitors will see in Recomposer and the Mini-Radio."></textarea>
+                    <textarea id="station-news-body" maxlength="1600" rows="5" required disabled data-help="Write the title and message visitors will see in Recomposer."></textarea>
                     <div class="row">
-                        <button id="station-news-publish" class="button" type="submit" disabled data-help="Show this announcement in Recomposer and the Mini-Radio.">Publish News</button>
-                        <button id="station-news-remove" class="button" type="button" disabled data-help="Remove this announcement from Recomposer and the Mini-Radio.">Remove News</button>
+                        <button id="station-news-publish" class="button" type="submit" disabled data-help="Show this announcement in Recomposer.">Publish News</button>
+                        <button id="station-news-remove" class="button" type="button" disabled data-help="Remove this announcement from Recomposer.">Remove News</button>
                     </div>
                     <p id="station-news-status" class="inline-status" role="status"></p>
+                </form>
+                <form id="mini-radio-news-form" class="panel station-control-form">
+                    <h3>Mini-Radio News</h3>
+                    <p>Shown in the Mini-Radio’s Station News window for listeners.</p>
+                    <label for="mini-radio-news-title">Headline</label>
+                    <input id="mini-radio-news-title" type="text" maxlength="64" required disabled>
+                    <label for="mini-radio-news-body">Short announcement</label>
+                    <textarea id="mini-radio-news-body" maxlength="280" rows="3" required disabled aria-describedby="mini-radio-news-limit"></textarea>
+                    <small id="mini-radio-news-limit">280 characters max.</small>
+                    <div class="row">
+                        <button id="mini-radio-news-publish" class="button" type="submit" disabled>Publish Mini-Radio News</button>
+                        <button id="mini-radio-news-remove" class="button" type="button" disabled>Remove Mini-Radio News</button>
+                    </div>
+                    <p id="mini-radio-news-status" class="inline-status" role="status"></p>
                 </form>
                 <form id="station-midi-folder-form" class="panel station-control-form">
                     <h3>Load MIDI File</h3>
@@ -621,6 +635,6 @@
     <script src="assets/vendor/midi-file/parse.js"></script>
     <script src="js/midi-source.js"></script>
     <script src="../radio/stream.js?v=1"></script>
-    <script src="js/app.js?v=station-news"></script>
+    <script src="js/app.js?v=separate-mini-radio-news"></script>
 </body>
 </html>
