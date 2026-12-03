@@ -3330,7 +3330,7 @@ async function loadStationControl() {
         stationNewsPublish.disabled = false;
         stationNewsRemove.disabled = !data.news.published;
         stationModeStatus.textContent = "";
-        stationNewsStatus.textContent = data.news.published ? "Published on Recomposer." : "";
+        stationNewsStatus.textContent = data.news.published ? "Published in Recomposer and the Mini-Radio." : "";
     } catch (error) {
         if (stationOperatorId === userId) stationModeStatus.textContent = error?.message || "Could not load station settings.";
     }
@@ -3387,7 +3387,7 @@ async function saveStationNews(publish) {
         if (error) throw error;
         if (stationOperatorId !== userId) return;
         isPublished = data;
-        stationNewsStatus.textContent = isPublished ? "Published on Recomposer." : "Removed from Recomposer.";
+        stationNewsStatus.textContent = isPublished ? "Published in Recomposer and the Mini-Radio." : "Removed from Recomposer and the Mini-Radio.";
         await refreshRecomposerNews();
     } catch (error) {
         if (stationOperatorId === userId) stationNewsStatus.textContent = error?.message || "Could not update the announcement.";

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#a3b9ad">
+    <title>Earchive Station News</title>
+    <link rel="stylesheet" href="../radio.css?v=station-news">
+    <script defer src="./news.js"></script>
+</head>
+<body>
+    <main class="radio">
+        <header class="radio-header">
+            <h1>Station News</h1>
+        </header>
+        <article id="news" class="now-playing station-news" aria-labelledby="news-title" hidden>
+            <h2 id="news-title"></h2>
+            <p id="news-body"></p>
+        </article>
+        <p id="news-status" role="status">Checking for station news…</p>
+    </main>
+</body>
+</html>

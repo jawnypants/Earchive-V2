@@ -41,7 +41,7 @@
             <button class="tab is-active" type="button" data-page="recomposer" aria-current="page" data-help="Open a MIDI file and change how it sounds.">Recomposer</button>
             <button class="tab" type="button" data-page="librarian" data-help="Find your saved music, build playlists, and listen.">Librarian</button>
             <button class="tab" type="button" data-page="radiograph" data-help="Listen to the live station, save broadcasts to your library, or submit an arrangement.">RadioGraph</button>
-            <button id="station-control-tab" class="tab is-hidden" type="button" data-page="station-control" data-help="Manage the active RadioGraph show and publish news on Recomposer.">Control Panel</button>
+            <button id="station-control-tab" class="tab is-hidden" type="button" data-page="station-control" data-help="Manage the active RadioGraph show and publish station news.">Control Panel</button>
         </nav>
         <div class="tabs-support">
             <div class="help-bubbles-toggle">
@@ -450,14 +450,15 @@
                     <p id="station-mode-status" class="inline-status" role="status"></p>
                 </form>
                 <form id="station-news-form" class="panel station-control-form">
-                    <h3>Recomposer News</h3>
+                    <h3>Station News</h3>
+                    <p>Published announcements appear in Recomposer and in the Mini-Radio’s Station News window.</p>
                     <label for="station-news-title">Headline</label>
-                    <input id="station-news-title" type="text" maxlength="100" required disabled data-help="Write the title and message visitors will see on Recomposer.">
+                    <input id="station-news-title" type="text" maxlength="100" required disabled data-help="Write the title and message visitors will see in Recomposer and the Mini-Radio.">
                     <label for="station-news-body">Announcement</label>
-                    <textarea id="station-news-body" maxlength="1600" rows="5" required disabled data-help="Write the title and message visitors will see on Recomposer."></textarea>
+                    <textarea id="station-news-body" maxlength="1600" rows="5" required disabled data-help="Write the title and message visitors will see in Recomposer and the Mini-Radio."></textarea>
                     <div class="row">
-                        <button id="station-news-publish" class="button" type="submit" disabled data-help="Show this announcement on Recomposer.">Publish News</button>
-                        <button id="station-news-remove" class="button" type="button" disabled data-help="Take the current announcement off Recomposer.">Remove News</button>
+                        <button id="station-news-publish" class="button" type="submit" disabled data-help="Show this announcement in Recomposer and the Mini-Radio.">Publish News</button>
+                        <button id="station-news-remove" class="button" type="button" disabled data-help="Remove this announcement from Recomposer and the Mini-Radio.">Remove News</button>
                     </div>
                     <p id="station-news-status" class="inline-status" role="status"></p>
                 </form>
@@ -620,6 +621,6 @@
     <script src="assets/vendor/midi-file/parse.js"></script>
     <script src="js/midi-source.js"></script>
     <script src="../radio/stream.js?v=1"></script>
-    <script src="js/app.js?v=shared-radio"></script>
+    <script src="js/app.js?v=station-news"></script>
 </body>
 </html>

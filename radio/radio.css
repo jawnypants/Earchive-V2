@@ -105,6 +105,11 @@ button:disabled { opacity: 0.6; cursor: default; }
     font-size: 0.875rem;
 }
 
+footer { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+
+.station-news h2 { font-size: 1.2rem; letter-spacing: normal; text-transform: none; }
+.station-news p { white-space: pre-wrap; }
+
 footer a { display: inline-block; padding-block: 0.35rem; color: inherit; font-weight: 700; }
 
 .sr-only {

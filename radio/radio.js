@@ -1,6 +1,7 @@
 (function () {
     "use strict";
 
+    const newsLink = document.getElementById("news-link");
     const audio = document.getElementById("audio");
     const play = document.getElementById("play");
     const mute = document.getElementById("mute");
@@ -118,6 +119,15 @@
                 stationRequest = null;
             });
     }
+
+    newsLink.addEventListener("click", event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const popup = window.open("", "_blank", "popup,width=440,height=530");
+        if (!popup) return;
+        popup.opener = null;
+        popup.location.replace(newsLink.href);
+        event.preventDefault();
+    });
 
     play.addEventListener("click", () => {
         if (wantsPlayback) stop("Paused.");

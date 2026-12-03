@@ -16,10 +16,10 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Earchive Mini-Radio with an amber waveform on a dark green background">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="stylesheet" href="./radio.css">
+    <link rel="stylesheet" href="./radio.css?v=station-news">
     <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.6.3/dist/hls.min.js"></script>
     <script defer src="./stream.js?v=1"></script>
-    <script defer src="./radio.js"></script>
+    <script defer src="./radio.js?v=station-news"></script>
 </head>
 <body>
     <main class="radio">
@@ -42,6 +42,7 @@
         <p id="status" role="status"></p>
         <noscript>Enable JavaScript to listen to the live station.</noscript>
         <footer>
+            <a id="news-link" href="./news/" target="_blank" rel="noopener">Station News <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new window)</span></a>
             <a href="../" target="_blank" rel="noopener">Explore the Earchive <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
         </footer>
     </main>
