@@ -1,0 +1,181 @@
+(function () {
+    "use strict";
+
+    const audio = document.getElementById("audio");
+    const play = document.getElementById("play");
+    const mute = document.getElementById("mute");
+    const reconnect = document.getElementById("reconnect");
+    const status = document.getElementById("status");
+    const composition = document.getElementById("composition");
+    const creator = document.getElementById("creator");
+    const transformation = document.getElementById("transformation");
+    const radio = window.EarchiveRadio;
+
+    let streamUrl;
+    let statusUrl;
+    let station;
+    let stationUnavailable = false;
+    let stationRequest = null;
+    let lastPoll = 0;
+    let wantsPlayback = false;
+    let playbackRequest = 0;
+    let recoveryTimer;
+    const transport = radio.createTransport(audio, () => stop("The stream was interrupted. Try Reconnect."));
+
+    function setStatus(message) {
+        if (status.textContent !== message) status.textContent = message;
+    }
+
+    function stop(message) {
+        wantsPlayback = false;
+        playbackRequest++;
+        clearTimeout(recoveryTimer);
+        audio.pause();
+        transport.reset();
+        play.textContent = "Play";
+        setStatus(message);
+    }
+
+    function stopForFailure() {
+        stop("Playback could not start. Try Reconnect.");
+    }
+
+    async function start(message = "Connecting to the live station…") {
+        stop(message);
+        const request = playbackRequest;
+        wantsPlayback = true;
+        play.textContent = "Pause";
+        try {
+            if (!transport.attach(streamUrl)) {
+                stop("Live audio is unavailable in this browser.");
+                return;
+            }
+            await audio.play();
+        } catch {
+            if (request === playbackRequest) stopForFailure();
+        }
+    }
+
+    function setMetadata(element, value) {
+        if (element.textContent !== value) element.textContent = value;
+        element.hidden = !value;
+    }
+
+    function describeTransformation(details) {
+        if (typeof details === "string") return details;
+        if (!details) return "";
+        const tempo = details.tempo?.bpm;
+        const transpose = details.transpose_semitones;
+        return [
+            details.tuning?.name || (typeof details.tuning === "string" ? details.tuning : ""),
+            typeof details.mode === "string" ? details.mode : "",
+            Number.isFinite(tempo) ? `${tempo} BPM` : "",
+            Number.isFinite(transpose) && transpose !== 0
+                ? `${transpose > 0 ? "+" : ""}${transpose} semitones` : ""
+        ].filter(Boolean).join(" · ");
+    }
+
+    function showBroadcast() {
+        const playbackTime = transport.playbackTime();
+        const now = radio.audibleTrack(station, playbackTime);
+        const track = station?.tracks?.find(item => item?.file === now?.title);
+        const credit = now?.creator_name || track?.creator_name;
+        const title = now?.track_title || track?.title;
+        const details = now?.transformation ?? track?.transformation;
+        setMetadata(composition, now?.title
+            ? title || radio.formatTrackName(now.title)
+            : stationUnavailable ? "Broadcast details unavailable" : "Waiting for broadcast details…");
+        setMetadata(creator, credit ? `By ${credit}` : "");
+        setMetadata(transformation, describeTransformation(details));
+
+        const newest = station?.playouts?.at(-1) ?? station?.now_playing;
+        const endTime = Date.parse(newest?.started_at) + Number(newest?.duration_sec) * 1000;
+        if (playbackTime !== null && playbackTime >= endTime - 2000 && Date.now() - lastPoll >= 3000) {
+            refreshBroadcast();
+        }
+    }
+
+    function refreshBroadcast() {
+        if (!statusUrl || stationRequest) return;
+        lastPoll = Date.now();
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        stationRequest = fetch(statusUrl, { cache: "no-store", signal: controller.signal })
+            .then(async response => {
+                if (!response.ok) throw new Error("Station status unavailable");
+                const result = await response.json();
+                if (!result?.ok) throw new Error("Station status unavailable");
+                station = result;
+                stationUnavailable = false;
+            })
+            .catch(() => {
+                stationUnavailable = true;
+                station = null;
+            })
+            .finally(() => {
+                clearTimeout(timeout);
+                showBroadcast();
+                stationRequest = null;
+            });
+    }
+
+    play.addEventListener("click", () => {
+        if (wantsPlayback) stop("Paused.");
+        else start();
+    });
+    reconnect.addEventListener("click", () => {
+        start("Reconnecting to the live station…");
+        refreshBroadcast();
+    });
+    mute.addEventListener("click", () => { audio.muted = !audio.muted; });
+    audio.addEventListener("volumechange", () => {
+        mute.textContent = audio.muted ? "Unmute" : "Mute";
+    });
+    audio.addEventListener("playing", () => {
+        if (!wantsPlayback) return;
+        clearTimeout(recoveryTimer);
+        setStatus("Playing live.");
+        showBroadcast();
+    });
+    audio.addEventListener("pause", () => {
+        if (wantsPlayback && audio.paused && !audio.ended) stop("Paused.");
+    });
+    audio.addEventListener("error", () => {
+        if (wantsPlayback && audio.error) stopForFailure();
+    });
+    audio.addEventListener("ended", () => {
+        if (wantsPlayback) start("Rejoining the live station…");
+    });
+    for (const event of ["waiting", "stalled"]) {
+        audio.addEventListener(event, () => {
+            if (!wantsPlayback) return;
+            setStatus("Buffering live audio…");
+            clearTimeout(recoveryTimer);
+            recoveryTimer = setTimeout(() => {
+                if (wantsPlayback && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+                    stop("The stream could not resume. Try Reconnect.");
+                }
+            }, 12000);
+        });
+    }
+
+    fetch("../midi-player/config.json", { cache: "no-cache" })
+        .then(async response => {
+            if (!response.ok) throw new Error("Radio configuration unavailable");
+            const config = await response.json();
+            streamUrl = config.radioStreamUrl;
+            statusUrl = config.radioStatusUrl;
+            if (!streamUrl) throw new Error("Radio stream is not configured");
+            play.disabled = false;
+            reconnect.disabled = false;
+            stationUnavailable = !statusUrl;
+            refreshBroadcast();
+            setInterval(refreshBroadcast, 15000);
+            setInterval(showBroadcast, 1000);
+        })
+        .catch(() => {
+            setStatus("The station configuration is unavailable. Reload to try again.");
+            stationUnavailable = true;
+            showBroadcast();
+        });
+})();

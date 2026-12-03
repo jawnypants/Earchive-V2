@@ -329,7 +329,11 @@ let radiographPublishedError = false;
 let radiographStreamUrl = "";
 let radiographStatusUrl = "";
 let radiographRecipeUrl = "";
-let radiographHls = null;
+const radiographTransport = radiographAudio && window.EarchiveRadio.createTransport(radiographAudio, () => {
+    pauseRadiographPlayback();
+    setRadiographStatus("Live stream error. Reconnect to rebuild the HLS player.", true);
+    setRadiographLiveState("error");
+});
 let radiographStatusTimer = null;
 let radiographCountdownTimer = null;
 let radiographBoundaryPollAfter = 0;
@@ -487,12 +491,7 @@ function setRadiographListenerCount(count) {
 }
 
 function formatRadioTrackName(name) {
-    const text = String(name || "").replace(/\.[^.]+$/, "");
-    return text
-        .replace(/^radiograph-\d{8}-\d{6}-/, "")
-        .replace(/[-_]+/g, " ")
-        .replace(/\s+/g, " ")
-        .trim() || "Untitled broadcast";
+    return window.EarchiveRadio.formatTrackName(name);
 }
 
 function getRadiographCreatorName() {
@@ -630,26 +629,11 @@ async function postRadioGraphComment(trackId, commentText) {
 }
 
 function getRadiographPlaybackTime() {
-    if (!radiographAudio || radiographAudio.paused || radiographAudio.readyState < 2) return null;
-    const playingDate = radiographHls?.playingDate?.getTime();
-    if (Number.isFinite(playingDate)) return playingDate;
-    const nativeStart = radiographAudio.getStartDate?.()?.getTime();
-    if (Number.isFinite(nativeStart)) return nativeStart + radiographAudio.currentTime * 1000;
-
-    const latency = radiographHls?.latency;
-    return Number.isFinite(latency) && latency > 0 ? Date.now() - latency * 1000 : null;
+    return radiographTransport?.playbackTime() ?? null;
 }
 
 function getAudibleRadiographTrack(status, playbackTime) {
-    const current = status?.now_playing;
-    if (playbackTime === null || !status?.playouts?.length) return current;
-    for (let i = status.playouts.length - 1; i >= 0; i--) {
-        const playout = status.playouts[i];
-        if (Date.parse(playout.started_at) <= playbackTime) {
-            return playout.started_at === current?.started_at ? { ...playout, ...current } : playout;
-        }
-    }
-    return current;
+    return window.EarchiveRadio.audibleTrack(status, playbackTime);
 }
 
 function formatRadioTimeRemaining(now, timestamp = Date.now()) {
@@ -1317,46 +1301,10 @@ function refreshRadiographAudioSource() {
     }
 }
 
-function destroyRadiographHls() {
-    if (radiographHls) {
-        radiographHls.destroy();
-        radiographHls = null;
-    }
-}
-
 function setupRadiographStream() {
     refreshRadiographAudioSource();
-    if (!radiographAudio || !radiographStreamUrl) {
-        return false;
-    }
-    const HlsConstructor = window.Hls;
-    if (HlsConstructor?.isSupported?.()) {
-        destroyRadiographHls();
-        radiographHls = new HlsConstructor({
-            liveDurationInfinity: true,
-            lowLatencyMode: false
-        });
-        radiographHls.on(HlsConstructor.Events.ERROR, (_event, data) => {
-            if (!data?.fatal) {
-                return;
-            }
-            if (data.type === HlsConstructor.ErrorTypes.MEDIA_ERROR) {
-                radiographHls.recoverMediaError();
-                return;
-            }
-            pauseRadiographPlayback();
-            setRadiographStatus("Live stream error. Reconnect to rebuild the HLS player.", true);
-            setRadiographLiveState("error");
-        });
-        radiographHls.loadSource(radiographStreamUrl);
-        radiographHls.attachMedia(radiographAudio);
-        return true;
-    }
-    if (radiographAudio.canPlayType("application/vnd.apple.mpegurl")) {
-        destroyRadiographHls();
-        if (radiographAudio.src !== radiographStreamUrl) radiographAudio.src = radiographStreamUrl;
-        return true;
-    }
+    if (!radiographTransport || !radiographStreamUrl) return false;
+    if (radiographTransport.attach(radiographStreamUrl)) return true;
     setRadiographStatus("This browser needs HLS.js, but the HLS player script did not load.", true);
     setRadiographLiveState("error");
     return false;
@@ -1423,7 +1371,7 @@ function pauseRadiographPlayback() {
     clearTimeout(radiographRecoveryTimer);
     radiographRecoveryTimer = null;
     radiographAudio.pause();
-    radiographHls?.stopLoad();
+    radiographTransport?.stopLoading();
     updateMidiMonitor();
     setRadiographStatus("Live radio paused.");
     setRadiographLiveState("standby");
@@ -1441,9 +1389,7 @@ function reconnectRadiographStream(message = "Reconnecting live radio...") {
     }
     pauseRadiographPlayback();
     setRadiographStatus(message);
-    destroyRadiographHls();
-    radiographAudio.removeAttribute("src");
-    radiographAudio.load();
+    radiographTransport.reset();
     setRadiographLiveState("standby");
     playRadiographStream();
 }

@@ -1,0 +1,118 @@
+:root {
+    color-scheme: light;
+    font-family: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+    color: #293c33;
+    background: #a3b9ad;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    display: grid;
+    min-height: 100vh;
+    margin: 0;
+    padding: clamp(0.75rem, 4vw, 2rem);
+    place-items: center;
+}
+
+.radio {
+    width: min(100%, 32rem);
+    padding: clamp(1rem, 5vw, 2rem);
+    border: 1px solid #677e70;
+    border-radius: 20px;
+    background: #becfc5;
+    box-shadow: 0 18px 45px #293c332b;
+}
+
+.radio-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    margin-bottom: 1rem;
+}
+
+h1 {
+    margin: 0;
+    font: 600 clamp(1.35rem, 5vw, 2rem)/1.1 "Cinzel", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+}
+
+.station {
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.station::before {
+    display: inline-block;
+    width: 0.55rem;
+    height: 0.55rem;
+    margin-right: 0.4rem;
+    border: 1px solid #754600;
+    border-radius: 50%;
+    background: #ffb000;
+    content: "";
+}
+
+.now-playing {
+    padding: 1rem;
+    border-radius: 12px;
+    color: #f5f8f6;
+    background: #293c33;
+    box-shadow: inset 3px 4px 10px #10281870;
+    overflow-wrap: anywhere;
+}
+
+.now-playing h2 {
+    margin: 0 0 0.35rem;
+    color: #ffcf69;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.now-playing p { margin: 0.3rem 0 0; }
+#composition { font-size: 1.2rem; font-weight: 700; }
+#creator, #transformation { font-size: 0.9rem; }
+
+.controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+button {
+    min-height: 44px;
+    padding: 0.5rem 0.85rem;
+    border: 1px solid #677e70;
+    border-radius: 10px;
+    color: #293c33;
+    background: #fff4e9;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#play { min-width: 5.25rem; border-color: #754600; background: #ffb000; }
+button:disabled { opacity: 0.6; cursor: default; }
+:focus-visible { outline: 2px solid #293c33; outline-offset: 3px; }
+
+#status {
+    min-height: 1.3em;
+    margin: 0.65rem 0;
+    font-size: 0.875rem;
+}
+
+footer a { display: inline-block; padding-block: 0.35rem; color: inherit; font-weight: 700; }
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
