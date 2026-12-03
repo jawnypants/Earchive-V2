@@ -16,10 +16,11 @@
     <meta property="og:image:height" content="630">
     <meta property="og:image:alt" content="Earchive Mini-Radio with an amber waveform on a dark green background">
     <meta name="twitter:card" content="summary_large_image">
-    <link rel="stylesheet" href="./radio.css?v=station-news">
+    <link rel="stylesheet" href="./radio.css?v=inline-news">
     <script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.6.3/dist/hls.min.js"></script>
     <script defer src="./stream.js?v=1"></script>
-    <script defer src="./radio.js?v=station-news"></script>
+    <script defer src="./radio.js?v=inline-news"></script>
+    <script defer src="./news.js"></script>
 </head>
 <body>
     <main class="radio">
@@ -38,13 +39,26 @@
             <button id="play" type="button" disabled>Play</button>
             <button id="mute" type="button">Mute</button>
             <button id="reconnect" type="button" disabled>Reconnect</button>
+            <a class="control-link" href="../" target="_blank" rel="noopener">Explore Earchive <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
+            <button id="share-player" type="button" aria-expanded="false" aria-controls="share-options">Download / Embed Player</button>
         </div>
         <p id="status" role="status"></p>
         <noscript>Enable JavaScript to listen to the live station.</noscript>
-        <footer>
-            <a id="news-link" href="./news/" target="_blank" rel="noopener">Station News <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new window)</span></a>
-            <a href="../" target="_blank" rel="noopener">Explore the Earchive <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span></a>
-        </footer>
+        <section id="share-options" class="share-options" aria-label="Download or embed the player" hidden>
+            <a class="control-link" href="./earchive-mini-radio.html" download="earchive-mini-radio.html">Download HTML Player</a>
+            <p>The downloaded player streams from Earchive and requires an internet connection.</p>
+            <label for="embed-code">Embed code</label>
+            <textarea id="embed-code" readonly rows="3" spellcheck="false">&lt;iframe src="https://www.earchive.stream/radio/" title="Earchive Mini-Radio" width="820" height="560" style="display:block;width:100%;max-width:820px;border:0"&gt;&lt;/iframe&gt;</textarea>
+            <button id="copy-embed" type="button">Copy Embed Code</button>
+            <span id="embed-status" role="status"></span>
+        </section>
+        <section id="station-news" class="station-news" aria-label="Station News" tabindex="0" aria-live="polite">
+            <article id="news" hidden>
+                <h2 id="news-title"></h2>
+                <p id="news-body"></p>
+            </article>
+            <p id="news-status">Checking for station news…</p>
+        </section>
     </main>
 </body>
 </html>

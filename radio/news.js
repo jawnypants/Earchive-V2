@@ -13,7 +13,7 @@
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 10000);
         try {
-            const response = await fetch("../../midi-player/config.json", {
+            const response = await fetch("../midi-player/config.json", {
                 cache: "no-cache",
                 signal: controller.signal
             });

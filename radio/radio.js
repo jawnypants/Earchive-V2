@@ -1,7 +1,6 @@
 (function () {
     "use strict";
 
-    const newsLink = document.getElementById("news-link");
     const audio = document.getElementById("audio");
     const play = document.getElementById("play");
     const mute = document.getElementById("mute");
@@ -120,13 +119,24 @@
             });
     }
 
-    newsLink.addEventListener("click", event => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        const popup = window.open("", "_blank", "popup,width=440,height=530");
-        if (!popup) return;
-        popup.opener = null;
-        popup.location.replace(newsLink.href);
-        event.preventDefault();
+    const shareButton = document.getElementById("share-player");
+    const shareOptions = document.getElementById("share-options");
+    const embedCode = document.getElementById("embed-code");
+    const embedStatus = document.getElementById("embed-status");
+
+    shareButton.addEventListener("click", () => {
+        shareOptions.hidden = !shareOptions.hidden;
+        shareButton.setAttribute("aria-expanded", String(!shareOptions.hidden));
+    });
+    document.getElementById("copy-embed").addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(embedCode.value);
+            embedStatus.textContent = "Embed code copied.";
+        } catch {
+            embedCode.focus();
+            embedCode.select();
+            embedStatus.textContent = "Embed code selected for copying.";
+        }
     });
 
     play.addEventListener("click", () => {
