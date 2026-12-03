@@ -3,6 +3,8 @@
 
     const audio = document.getElementById("audio");
     const play = document.getElementById("play");
+    const playLabel = document.getElementById("play-label");
+    const isEmbedded = document.documentElement.classList.contains("is-embedded");
     const mute = document.getElementById("mute");
     const reconnect = document.getElementById("reconnect");
     const status = document.getElementById("status");
@@ -20,10 +22,18 @@
     let wantsPlayback = false;
     let playbackRequest = 0;
     let recoveryTimer;
-    const transport = radio.createTransport(audio, () => stop("The stream was interrupted. Try Reconnect."));
+    const retryPrompt = isEmbedded ? "Try Play again." : "Try Reconnect.";
+    const transport = radio.createTransport(audio, () => stop(`The stream was interrupted. ${retryPrompt}`));
 
     function setStatus(message) {
         if (status.textContent !== message) status.textContent = message;
+    }
+
+    function updatePlayButton() {
+        const label = wantsPlayback ? "Pause" : "Play";
+        playLabel.textContent = label;
+        play.setAttribute("aria-label", label);
+        play.classList.toggle("pause-icon", wantsPlayback);
     }
 
     function stop(message) {
@@ -32,19 +42,19 @@
         clearTimeout(recoveryTimer);
         audio.pause();
         transport.reset();
-        play.textContent = "Play";
+        updatePlayButton();
         setStatus(message);
     }
 
     function stopForFailure() {
-        stop("Playback could not start. Try Reconnect.");
+        stop(`Playback could not start. ${retryPrompt}`);
     }
 
     async function start(message = "Connecting to the live station…") {
         stop(message);
         const request = playbackRequest;
         wantsPlayback = true;
-        play.textContent = "Pause";
+        updatePlayButton();
         try {
             if (!transport.attach(streamUrl)) {
                 stop("Live audio is unavailable in this browser.");
@@ -119,6 +129,35 @@
             });
     }
 
+    if (isEmbedded) {
+        const summary = document.querySelector(".player-summary");
+        const player = document.querySelector(".radio");
+        const details = document.getElementById("player-details");
+        const expand = document.getElementById("expand-player");
+        summary.prepend(play);
+        details.hidden = true;
+        expand.hidden = false;
+        expand.addEventListener("click", () => {
+            const opening = details.hidden;
+            details.hidden = !opening;
+            expand.setAttribute("aria-expanded", String(opening));
+            expand.setAttribute("aria-label", opening ? "Collapse player" : "Expand player");
+        });
+
+        if (window.parent !== window) {
+            function reportHeight() {
+                const height = Math.ceil(player.getBoundingClientRect().height);
+                window.parent.postMessage({ type: "earchive-radio:resize", height }, "*");
+            }
+            if (typeof ResizeObserver === "function") new ResizeObserver(reportHeight).observe(player);
+            expand.addEventListener("click", reportHeight);
+            window.addEventListener("message", event => {
+                if (event.source === window.parent && event.data?.type === "earchive-radio:measure") reportHeight();
+            });
+            reportHeight();
+        }
+    }
+
     const shareButton = document.getElementById("share-player");
     const shareOptions = document.getElementById("share-options");
     const embedCode = document.getElementById("embed-code");
@@ -173,7 +212,7 @@
             clearTimeout(recoveryTimer);
             recoveryTimer = setTimeout(() => {
                 if (wantsPlayback && audio.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
-                    stop("The stream could not resume. Try Reconnect.");
+                    stop(`The stream could not resume. ${retryPrompt}`);
                 }
             }, 12000);
         });

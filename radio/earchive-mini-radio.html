@@ -6,13 +6,14 @@
     <title>Earchive Mini-Radio</title>
     <style>
         body { margin: 0; background: #a3b9ad; font-family: system-ui, sans-serif; }
-        iframe { display: block; width: 100%; height: calc(100vh - 3rem); border: 0; }
+        iframe { display: block; width: min(100%, 420px); margin: 1rem auto 0; border: 0; }
         p { margin: 0; padding: 0.6rem; text-align: center; }
         a { color: #293c33; }
     </style>
 </head>
 <body>
-    <iframe src="https://www.earchive.stream/radio/" title="Earchive Mini-Radio"></iframe>
+    <iframe src="https://www.earchive.stream/radio/?embed=1" title="Earchive Mini-Radio" width="420" height="86" allow="clipboard-write"></iframe>
+    <script src="https://www.earchive.stream/radio/embed.js" defer></script>
     <p><a href="https://www.earchive.stream/radio/">Open Earchive Mini-Radio online</a></p>
 </body>
 </html>
