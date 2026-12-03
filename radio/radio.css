@@ -172,6 +172,7 @@ button:disabled { opacity: 0.6; cursor: default; }
     display: block;
     min-height: 0;
     padding: 0;
+    font-size: calc(1rem - 2pt);
 }
 
 .is-embedded .radio {
@@ -209,35 +210,45 @@ button:disabled { opacity: 0.6; cursor: default; }
     white-space: nowrap;
 }
 
-.is-embedded #composition { font-size: 0.95rem; }
+.is-embedded #composition { font-size: calc(0.95rem - 2pt); }
 .is-embedded #creator,
-.is-embedded #transformation { font-size: 0.75rem; }
+.is-embedded #transformation { font-size: calc(0.75rem - 2pt); }
 
 .is-embedded #play,
 .is-embedded #expand-player {
-    width: 44px;
-    min-width: 44px;
+    position: relative;
+    width: 22px;
+    min-width: 22px;
+    height: 22px;
+    min-height: 22px;
     padding: 0;
-    border-radius: 7px;
+    border-radius: 5px;
+}
+
+.is-embedded #play::after,
+.is-embedded #expand-player::after {
+    position: absolute;
+    inset: -11px -8px;
+    content: "";
 }
 
 .is-embedded #play::before {
-    width: 14px;
-    height: 16px;
+    width: 9px;
+    height: 11px;
     background: currentColor;
     clip-path: polygon(0 0, 100% 50%, 0 100%);
     content: "";
 }
 
 .is-embedded #play.pause-icon::before {
-    width: 13px;
+    width: 9px;
     background: linear-gradient(to right, currentColor 0 38%, transparent 38% 62%, currentColor 62%);
     clip-path: none;
 }
 
 .is-embedded #expand-player::before {
-    width: 10px;
-    height: 10px;
+    width: 7px;
+    height: 7px;
     border-right: 2px solid currentColor;
     border-bottom: 2px solid currentColor;
     transform: translateY(-2px) rotate(45deg);
@@ -250,5 +261,19 @@ button:disabled { opacity: 0.6; cursor: default; }
 
 .is-embedded #player-details { padding: 0 0.5rem 0.5rem; }
 .is-embedded .controls { margin-top: 0; }
+
+.is-embedded .controls,
+.is-embedded #status,
+.is-embedded .station-news {
+    font-size: calc(0.875rem - 2pt);
+}
+
+.is-embedded .station-news {
+    --news-line-height: calc(1.3rem - 2pt);
+    height: calc(3 * var(--news-line-height));
+    line-height: var(--news-line-height);
+}
+
+.is-embedded .share-options textarea { font-size: calc(0.8125rem - 2pt); }
 
 [hidden] { display: none; }
