@@ -2392,7 +2392,39 @@ h3 {
     background: rgba(0, 0, 0, 0.55);
 }
 
-.recomposer-news {
+.page-top-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px clamp(8px, 2vw, 16px);
+}
+
+.mini-player-launch {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    text-align: right;
+}
+
+.mini-player-launch button {
+    min-height: 38px;
+    padding-inline: clamp(6px, 1vw, 12px);
+    color: var(--site-background-ink);
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.mini-player-launch-status {
+    max-width: 18ch;
+    margin: 4px 0 0 auto;
+    font-size: 0.75rem;
+}
+
+.mini-player-launch-status:empty {
+    display: none;
+}
+
+.recomposer-news-box {
     margin-bottom: 16px;
     border-left: 4px solid #4b8ee8;
 }
@@ -2437,10 +2469,6 @@ h3 {
 }
 
 .radiograph-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 16px;
-    align-items: center;
     margin-bottom: 16px;
     padding: 18px;
     border: 1px solid #7f8792;
@@ -2486,7 +2514,23 @@ h3 {
     gap: 8px;
 }
 
+.panel-heading-row.radiograph-station-heading-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+}
+
+.radiograph-station-heading-row .radiograph-stat-chip {
+    justify-self: start;
+}
+
+.radiograph-station-heading-row h2 {
+    justify-self: end;
+}
+
 .radiograph-live-light {
+    flex: none;
     width: 10px;
     height: 10px;
     border: 1px solid #97a2af;
@@ -3166,7 +3210,6 @@ h3 {
 
     .librarian-player,
     .librarian-grid,
-    .radiograph-hero,
     .radiograph-grid {
         grid-template-columns: 1fr;
     }

@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Earchive of the Alternative Present</title>
-    <link rel="stylesheet" href="style.css?v=account-hint">
+    <link rel="stylesheet" href="style.css?v=mini-player-launch">
 </head>
 <body>
     <header class="title-shell">
@@ -102,10 +102,16 @@
 
     <section class="page-view is-active" data-page-view="recomposer">
         <div class="app">
-            <aside id="recomposer-news" class="panel recomposer-news is-hidden" aria-labelledby="recomposer-news-heading">
-                <h2 id="recomposer-news-heading"></h2>
-                <p id="recomposer-news-body"></p>
-            </aside>
+            <div class="panel recomposer-news-box page-top-box">
+                <aside id="recomposer-news" class="recomposer-news is-hidden" aria-labelledby="recomposer-news-heading">
+                    <h2 id="recomposer-news-heading"></h2>
+                    <p id="recomposer-news-body"></p>
+                </aside>
+                <div class="mini-player-launch">
+                    <button class="mini-button" type="button" data-mini-player disabled>OPEN MINI-PLAYER</button>
+                    <p class="mini-player-launch-status" role="status"></p>
+                </div>
+            </div>
             <div class="recomposer-layout">
                 <div class="recomposer-left">
                     <section class="panel recomposer-left-panel">
@@ -231,10 +237,14 @@
 
     <section class="page-view" data-page-view="librarian">
         <div class="app">
-            <section class="librarian-hero" aria-labelledby="librarian-title">
+            <section class="librarian-hero page-top-box" aria-labelledby="librarian-title">
                 <div>
                     <h2 id="librarian-title">The Librarian</h2>
                     <p class="librarian-lede">Create and Listen to Playlists from Your Saved Arrangements and Songs downloaded from the Radiograph</p>
+                </div>
+                <div class="mini-player-launch">
+                    <button class="mini-button" type="button" data-mini-player disabled>OPEN MINI-PLAYER</button>
+                    <p class="mini-player-launch-status" role="status"></p>
                 </div>
             </section>
 
@@ -307,23 +317,27 @@
 
     <section class="page-view" data-page-view="radiograph">
         <div class="app">
-            <section class="radiograph-hero" aria-labelledby="radiograph-title">
+            <section class="radiograph-hero page-top-box" aria-labelledby="radiograph-title">
                 <div>
                     <h2 id="radiograph-title">RadioGraph</h2>
                     <p id="radiograph-mode-status" class="radiograph-lede" role="status">Loading the broadcast mode…</p>
                 </div>
-                <div class="radiograph-broadcast-badge" aria-label="Broadcast status">
-                    <span id="radiograph-live-light" class="radiograph-live-light" aria-hidden="true"></span>
-                    <span id="radiograph-live-label">Standby</span>
+                <div class="mini-player-launch">
+                    <button class="mini-button" type="button" data-mini-player disabled>OPEN MINI-PLAYER</button>
+                    <p class="mini-player-launch-status" role="status"></p>
                 </div>
             </section>
 
             <div class="radiograph-grid">
                 <div class="radiograph-column">
                     <section class="panel radiograph-panel radiograph-panel--station" aria-labelledby="radiograph-station-heading">
-                        <div class="panel-heading-row">
-                            <h2 id="radiograph-station-heading">Station</h2>
+                        <div class="panel-heading-row radiograph-station-heading-row">
                             <span id="radiograph-listener-count" class="radiograph-stat-chip">listeners pending</span>
+                            <div class="radiograph-broadcast-badge" role="status" aria-label="Broadcast status">
+                                <span id="radiograph-live-light" class="radiograph-live-light" aria-hidden="true"></span>
+                                <span id="radiograph-live-label">Standby</span>
+                            </div>
+                            <h2 id="radiograph-station-heading">Station</h2>
                         </div>
                         <div class="radiograph-signal" aria-label="Live volume meter">
                             <span></span>
@@ -636,5 +650,6 @@
     <script src="js/midi-source.js"></script>
     <script src="../radio/stream.js?v=1"></script>
     <script src="js/app.js?v=separate-mini-radio-news"></script>
+    <script src="js/mini-player.js"></script>
 </body>
 </html>
