@@ -2521,11 +2521,11 @@ h3 {
     gap: 6px;
 }
 
-.radiograph-station-heading-row .radiograph-stat-chip {
+.radiograph-station-heading-row h2 {
     justify-self: start;
 }
 
-.radiograph-station-heading-row h2 {
+.radiograph-station-heading-row .radiograph-stat-chip {
     justify-self: end;
 }
 
