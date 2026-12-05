@@ -129,9 +129,29 @@
             });
     }
 
+    const player = document.querySelector(".radio");
+    let floatingWindow = null;
+    if (window.frameElement?.hasAttribute("data-floating-mini-player")) {
+        floatingWindow = window.parent;
+    } else if (window.self === window.top && window.opener && new URLSearchParams(location.search).get("floating") === "1") {
+        floatingWindow = window;
+    }
+
+    function fitFloatingWindow() {
+        if (!floatingWindow) return;
+        const height = Math.ceil(player.getBoundingClientRect().height);
+        const change = height - floatingWindow.innerHeight;
+        if (!change) return;
+        try {
+            // Keep this within the click handler so Picture-in-Picture can use the user gesture.
+            floatingWindow.resizeBy(0, change);
+        } catch {
+            // The player remains scrollable when the browser prevents a window resize.
+        }
+    }
+
     if (isEmbedded) {
         const summary = document.querySelector(".player-summary");
-        const player = document.querySelector(".radio");
         const details = document.getElementById("player-details");
         const expand = document.getElementById("expand-player");
         summary.prepend(play);
@@ -142,6 +162,7 @@
             details.hidden = !opening;
             expand.setAttribute("aria-expanded", String(opening));
             expand.setAttribute("aria-label", opening ? "Collapse player" : "Expand player");
+            fitFloatingWindow();
         });
 
         if (window.parent !== window) {
@@ -166,6 +187,7 @@
     shareButton.addEventListener("click", () => {
         shareOptions.hidden = !shareOptions.hidden;
         shareButton.setAttribute("aria-expanded", String(!shareOptions.hidden));
+        fitFloatingWindow();
     });
     document.getElementById("copy-embed").addEventListener("click", async () => {
         try {

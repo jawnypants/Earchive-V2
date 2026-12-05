@@ -3,6 +3,8 @@
 
     const launchers = [...document.querySelectorAll("[data-mini-player]")];
     const playerUrl = new URL("../radio/?embed=1", location.href);
+    const playerWidth = 380;
+    const compactHeight = 70;
     let playerWindow = null;
     let opening = false;
     let closeWatcher;
@@ -26,12 +28,17 @@
         const pip = window.documentPictureInPicture;
         if (pip?.requestWindow && window.self === window.top) {
             try {
-                const floating = await pip.requestWindow({ width: 380, height: 310 });
+                const floating = await pip.requestWindow({
+                    width: playerWidth,
+                    height: compactHeight,
+                    preferInitialWindowPlacement: true
+                });
                 const doc = floating.document;
                 doc.title = "Earchive Mini-Radio";
                 doc.body.style.cssText = "margin:0;background:#a3b9ad";
                 const frame = doc.createElement("iframe");
                 frame.title = "Earchive Mini-Radio";
+                frame.dataset.floatingMiniPlayer = "";
                 frame.src = playerUrl.href;
                 frame.allow = "clipboard-write";
                 frame.style.cssText = "display:block;width:100%;height:100vh;border:0";
@@ -42,7 +49,13 @@
                 // Fall back to a regular window if Document Picture-in-Picture is unavailable.
             }
         }
-        const popup = window.open(playerUrl.href, "_blank", "popup,width=380,height=310");
+        const popupUrl = new URL(playerUrl);
+        popupUrl.searchParams.set("floating", "1");
+        const width = Math.min(playerWidth, screen.availWidth);
+        const left = Math.round((screen.availLeft ?? 0) + (screen.availWidth - width) / 2);
+        const top = (screen.availTop ?? 0) + 12;
+        const popup = window.open(popupUrl.href, "_blank",
+            `popup,width=${width},height=${compactHeight},left=${left},top=${top}`);
         if (popup) {
             closeWatcher = setInterval(() => {
                 if (popup.closed) onPlayerClosed(popup);
